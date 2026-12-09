@@ -37,6 +37,7 @@ Source: "..\artifacts\publish\NetBear.exe"; DestDir: "{app}"; Flags: ignoreversi
 Name: "{userprograms}\NetBear"; Filename: "{app}\NetBear.exe"
 
 [Registry]
+Root: HKCU; Subkey: "Software\NetBear"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "NetBear"; ValueData: """{app}\NetBear.exe"""; Tasks: autostart
 
 [Run]

@@ -8,14 +8,15 @@ internal sealed unsafe class TrayIcon : IDisposable
     const string GitHubUrl = "https://github.com/owenunda/NetBear";
     const uint TrayCallback = WM_APP + 1;
     const nuint SampleTimerId = 1, FrameTimerId = 2;
-    const nuint CmdAutostart = 1, CmdGitHub = 2, CmdExit = 3;
+    const nuint CmdAutostart = 1, CmdGitHub = 2, CmdExit = 3, CmdMetricBase = 10, CmdLanguageBase = 20; // base + (int)Metric / (int)Language
 
     // El WndProc es estático (requisito de UnmanagedCallersOnly); solo hay una instancia por proceso.
     static TrayIcon? s_instance;
     static readonly uint s_taskbarCreated = RegisterWindowMessageW("TaskbarCreated");
 
     readonly nint _hwnd;
-    readonly NetSpeedMonitor _monitor = new();
+    Metric _metric = Settings.LoadMetric();
+    IMeter _meter;
     readonly Dictionary<string[], nint> _icons = new(ReferenceEqualityComparer.Instance);
     readonly int _iconSize = GetSystemMetrics(SM_CXSMICON);
     bool _lightTaskbar = Theme.IsTaskbarLight();
@@ -26,6 +27,8 @@ internal sealed unsafe class TrayIcon : IDisposable
     public TrayIcon()
     {
         s_instance = this;
+        Text.Current = Settings.LoadLanguage();
+        _meter = Meters.Create(_metric);
         nint instance = GetModuleHandleW(null);
         fixed (char* name = "NetBear")
         {
@@ -58,22 +61,24 @@ internal sealed unsafe class TrayIcon : IDisposable
 
     public void Dispose()
     {
+        ClearIcons();
+        _meter.Dispose();
+    }
+
+    void ClearIcons()
+    {
         foreach (nint icon in _icons.Values) DestroyIcon(icon);
         _icons.Clear();
     }
 
     void Refresh()
     {
-        var speed = _monitor.Update();
-        bool connected = NetSpeedMonitor.IsConnected();
-        var state = BearAnimator.GetState(connected, speed.Total);
-        if (state != _state) _frame = 0;
-        _state = state;
-        _speedText = connected
-            ? $"↓ {SpeedFormatter.Format(speed.DownBps)}  ↑ {SpeedFormatter.Format(speed.UpBps)}"
-            : "Sin conexión";
+        var reading = _meter.Read();
+        if (reading.Pace.State != _state) _frame = 0;
+        _state = reading.Pace.State;
+        _speedText = reading.Text;
 
-        int ms = BearAnimator.GetFrameIntervalMs(_state, speed.Total);
+        int ms = BearAnimator.GetFrameIntervalMs(reading.Pace);
         if (ms != _frameMs)
         {
             _frameMs = ms;
@@ -101,7 +106,7 @@ internal sealed unsafe class TrayIcon : IDisposable
             uCallbackMessage = TrayCallback,
             hIcon = icon,
         };
-        string tip = "NetBear\n" + _speedText;
+        string tip = "NetBear · " + Meters.Label(_metric) + "\n" + _speedText;
         tip.AsSpan(0, Math.Min(tip.Length, 127)).CopyTo(new Span<char>(data.szTip, 128));
         // Si el NIM_ADD inicial falla (shell aún no listo al iniciar sesión), el siguiente tick de 1 s lo reintenta.
         if (!Shell_NotifyIconW(message, &data) && message == NIM_MODIFY) Shell_NotifyIconW(NIM_ADD, &data);
@@ -118,7 +123,29 @@ internal sealed unsafe class TrayIcon : IDisposable
         bool light = Theme.IsTaskbarLight();
         if (light == _lightTaskbar) return;
         _lightTaskbar = light;
-        Dispose(); // los iconos cacheados usan la paleta anterior
+        ClearIcons(); // los iconos cacheados usan la paleta anterior
+        Notify(NIM_MODIFY);
+    }
+
+    void SelectMetric(Metric metric)
+    {
+        if (metric == _metric) return;
+        _meter.Dispose();
+        _metric = metric;
+        _meter = Meters.Create(metric);
+        try { Settings.SaveMetric(metric); }
+        catch (Exception) { } // se usa igual en esta sesión, solo no se recuerda
+        Refresh();
+        Notify(NIM_MODIFY);
+    }
+
+    void SelectLanguage(Language language)
+    {
+        if (language == Text.Current) return;
+        Text.Current = language;
+        try { Settings.SaveLanguage(language); }
+        catch (Exception) { } // se usa igual en esta sesión, solo no se recuerda
+        Refresh(); // el texto del tooltip cambia de idioma
         Notify(NIM_MODIFY);
     }
 
@@ -127,12 +154,22 @@ internal sealed unsafe class TrayIcon : IDisposable
         nint menu = CreatePopupMenu();
         AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, _speedText);
         AppendMenuW(menu, MF_SEPARATOR, 0, null);
+        nint metrics = CreatePopupMenu(); // DestroyMenu del menú principal también destruye este
+        foreach (var metric in Meters.All)
+            AppendMenuW(metrics, MF_STRING | MFT_RADIOCHECK | (metric == _metric ? MF_CHECKED : 0),
+                CmdMetricBase + (nuint)metric, Meters.Label(metric));
+        AppendMenuW(menu, MF_POPUP, (nuint)metrics, Text.RunsBy);
+        nint languages = CreatePopupMenu();
+        foreach (var language in (Language[])[Language.Spanish, Language.English])
+            AppendMenuW(languages, MF_STRING | MFT_RADIOCHECK | (language == Text.Current ? MF_CHECKED : 0),
+                CmdLanguageBase + (nuint)language, Text.NativeName(language));
+        AppendMenuW(menu, MF_POPUP, (nuint)languages, Text.LanguageMenu);
         if (Autostart.IsPackaged)
-            AppendMenuW(menu, MF_STRING, CmdAutostart, "Iniciar con Windows…");
+            AppendMenuW(menu, MF_STRING, CmdAutostart, Text.StartWithWindows + "…");
         else
-            AppendMenuW(menu, MF_STRING | (Autostart.IsEnabled() ? MF_CHECKED : 0), CmdAutostart, "Iniciar con Windows");
-        AppendMenuW(menu, MF_STRING, CmdGitHub, "Ver en GitHub");
-        AppendMenuW(menu, MF_STRING, CmdExit, "Salir");
+            AppendMenuW(menu, MF_STRING | (Autostart.IsEnabled() ? MF_CHECKED : 0), CmdAutostart, Text.StartWithWindows);
+        AppendMenuW(menu, MF_STRING, CmdGitHub, Text.GitHub);
+        AppendMenuW(menu, MF_STRING, CmdExit, Text.Exit);
 
         GetCursorPos(out POINT point);
         SetForegroundWindow(_hwnd); // sin esto el menú no se cierra al hacer clic afuera
@@ -148,6 +185,12 @@ internal sealed unsafe class TrayIcon : IDisposable
             case CmdAutostart:
                 try { Autostart.Set(!Autostart.IsEnabled()); }
                 catch (Exception) { } // el estado queda como estaba
+                break;
+            case >= CmdMetricBase and < CmdMetricBase + 4:
+                SelectMetric((Metric)(command - CmdMetricBase));
+                break;
+            case >= CmdLanguageBase and < CmdLanguageBase + 2:
+                SelectLanguage((Language)(command - CmdLanguageBase));
                 break;
             case CmdGitHub: ShellExecuteW(0, "open", GitHubUrl, null, null, SW_SHOWNORMAL); break;
             case CmdExit: DestroyWindow(_hwnd); break;

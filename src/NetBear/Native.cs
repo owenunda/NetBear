@@ -162,6 +162,57 @@ internal static unsafe partial class Native
     [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
     public static partial nint GetModuleHandleW(string? moduleName);
 
+    public struct MEMORYSTATUSEX
+    {
+        public uint dwLength, dwMemoryLoad;
+        public ulong ullTotalPhys, ullAvailPhys, ullTotalPageFile, ullAvailPageFile,
+            ullTotalVirtual, ullAvailVirtual, ullAvailExtendedVirtual;
+    }
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GlobalMemoryStatusEx(MEMORYSTATUSEX* status);
+
+    // Los FILETIME se leen como long: mismo tamaño y orden de bytes.
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetSystemTimes(out long idleTime, out long kernelTime, out long userTime);
+
+    public const uint PDH_FMT_DOUBLE = 0x200, PDH_FMT_NOCAP100 = 0x8000;
+    public const uint PDH_MORE_DATA = 0x800007D2, PDH_CSTATUS_VALID_DATA = 0, PDH_CSTATUS_NEW_DATA = 1;
+
+    public struct PDH_FMT_COUNTERVALUE
+    {
+        public uint CStatus;
+        public double doubleValue; // la unión de C; con PDH_FMT_DOUBLE solo se usa este campo
+    }
+
+    public struct PDH_FMT_COUNTERVALUE_ITEM_W
+    {
+        public char* szName;
+        public PDH_FMT_COUNTERVALUE FmtValue;
+    }
+
+    [LibraryImport("pdh.dll")]
+    public static partial uint PdhOpenQueryW(char* dataSource, nint userData, nint* query);
+
+    [LibraryImport("pdh.dll")]
+    public static partial uint PdhAddEnglishCounterW(nint query, char* counterPath, nint userData, nint* counter);
+
+    [LibraryImport("pdh.dll")]
+    public static partial uint PdhCollectQueryData(nint query);
+
+    [LibraryImport("pdh.dll")]
+    public static partial uint PdhGetFormattedCounterArrayW(nint counter, uint format, uint* bufferSize, uint* itemCount, void* items);
+
+    [LibraryImport("pdh.dll")]
+    public static partial uint PdhCloseQuery(nint query);
+
+    [LibraryImport("kernel32.dll")]
+    public static partial ushort GetUserDefaultUILanguage();
+
+    public const uint MF_POPUP = 0x10, MFT_RADIOCHECK = 0x200;
+
     public const int APPMODEL_ERROR_NO_PACKAGE = 15700;
 
     [LibraryImport("kernel32.dll")]
