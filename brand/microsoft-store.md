@@ -27,24 +27,25 @@ Las URLs funcionan cuando el workflow `pages` publique `site/` (ver "Antes de en
 **Nombre:** NetBear
 
 **Descripción corta** (hasta 100 caracteres, se muestra arriba en Windows 11):
-> Un oso en pixel art que vive en la bandeja de Windows y corre según tu velocidad de internet.
+> Un oso en pixel art en la bandeja de Windows que corre según tu internet, CPU, RAM o GPU.
 
 **Descripción:**
-> NetBear es un oso en pixel art que vive junto al reloj de Windows y te muestra cómo va tu internet sin abrir nada.
+> NetBear es un oso en pixel art que vive junto al reloj de Windows y te muestra cómo va tu equipo sin abrir nada.
 >
-> • Corre cuando hay tráfico. Mientras más rápido descargas, más rápido corre.
-> • Se queda quieto, y de vez en cuando parpadea, cuando casi no hay tráfico.
-> • Hiberna cuando no hay conexión.
-> • Pasa el mouse por encima para ver la velocidad de descarga y de subida.
+> • Elige qué lo mueve: internet, CPU, RAM o GPU. Mientras más uso, más rápido corre.
+> • Se queda quieto, y de vez en cuando parpadea, cuando casi no hay actividad.
+> • En modo internet hiberna cuando no hay conexión.
+> • Pasa el mouse por encima para ver el valor actual: descarga y subida, o el porcentaje de uso.
 >
-> No tiene ventanas, cuentas ni anuncios. Es un solo ícono con un menú de tres opciones: iniciar con Windows, ver el proyecto en GitHub y salir. Se adapta solo a la barra de tareas clara u oscura.
+> No tiene ventanas, cuentas ni anuncios. Es un solo ícono con un menú corto: qué mide el oso, idioma (español o inglés), iniciar con Windows, ver el proyecto en GitHub y salir. Se adapta solo a la barra de tareas clara u oscura.
 >
-> NetBear no envía datos a ningún servidor. Solo lee los contadores de tráfico de tus adaptadores de red, en tu equipo y en memoria. Es gratis y de código abierto (licencia MIT).
+> NetBear no envía datos a ningún servidor. Solo lee los contadores de tu equipo (red, procesador, memoria y GPU), en memoria. Es gratis y de código abierto (licencia MIT).
 
 **Características del producto** (una por línea, hasta 20):
 - Oso animado en la bandeja del sistema
-- La velocidad de la animación sigue tu velocidad de internet
-- Descarga y subida al pasar el mouse
+- El oso corre según internet, CPU, RAM o GPU, a tu elección
+- Valor actual al pasar el mouse
+- En español o inglés
 - Hiberna cuando no hay conexión
 - Ignora adaptadores virtuales como Hyper-V, WSL y VPN
 - Se adapta al tema claro u oscuro de la barra de tareas
@@ -52,9 +53,9 @@ Las URLs funcionan cuando el workflow `pages` publique `site/` (ver "Antes de en
 - No recopila ni envía datos
 - Gratis y de código abierto
 
-**Palabras clave** (hasta 7): velocidad de internet, monitor de red, bandeja del sistema, pixel art, ancho de banda, descarga, mascota
+**Palabras clave** (hasta 7): velocidad de internet, monitor de red, uso de CPU, uso de RAM, uso de GPU, bandeja del sistema, mascota
 
-**Novedades en esta versión:** Primera versión en Microsoft Store.
+**Novedades en esta versión:** Ahora el oso puede correr según el uso de CPU, RAM o GPU, además de internet. Nuevo selector de idioma: español o inglés.
 
 ---
 
@@ -63,26 +64,25 @@ Las URLs funcionan cuando el workflow `pages` publique `site/` (ver "Antes de en
 **Name:** NetBear
 
 **Short description:**
-> A pixel-art bear that lives in the Windows system tray and runs at the speed of your internet.
+> A pixel-art bear in the Windows system tray that runs with your internet, CPU, RAM or GPU.
 
 **Description:**
-> NetBear is a pixel-art bear that lives next to the Windows clock and shows how your internet is doing without opening anything.
+> NetBear is a pixel-art bear that lives next to the Windows clock and shows how your PC is doing without opening anything.
 >
-> • It runs when there's traffic. The faster you download, the faster it runs.
-> • It stands still, blinking now and then, when there's barely any traffic.
-> • It hibernates when you're offline.
-> • Hover over it to see download and upload speed.
+> • Pick what drives it: internet, CPU, RAM or GPU. The busier it gets, the faster it runs.
+> • It stands still, blinking now and then, when there's barely any activity.
+> • In internet mode it hibernates when you're offline.
+> • Hover over it to see the current value: download and upload speed, or usage percentage.
 >
-> No windows, no accounts, no ads. Just one icon with a three-option menu: start with Windows, view the project on GitHub, and exit. It adapts to a light or dark taskbar on its own.
+> No windows, no accounts, no ads. Just one icon with a short menu: what the bear tracks, language (English or Spanish), start with Windows, view the project on GitHub, and exit. It adapts to a light or dark taskbar on its own.
 >
-> NetBear sends no data to any server. It only reads your network adapters' traffic counters, on your device and in memory. Free and open source (MIT license).
->
-> The app's menu and tooltip are in Spanish.
+> NetBear sends no data to any server. It only reads your device's counters (network, processor, memory and GPU), in memory. Free and open source (MIT license).
 
 **Product features:**
 - Animated bear in the system tray
-- Animation speed follows your internet speed
-- Download and upload speed on hover
+- The bear runs with your internet, CPU, RAM or GPU, your choice
+- Current value on hover
+- English or Spanish
 - Hibernates when you're offline
 - Ignores virtual adapters such as Hyper-V, WSL and VPNs
 - Matches a light or dark taskbar
@@ -90,9 +90,9 @@ Las URLs funcionan cuando el workflow `pages` publique `site/` (ver "Antes de en
 - Collects and sends no data
 - Free and open source
 
-**Search terms:** internet speed, network monitor, system tray, pixel art, bandwidth, download speed, desktop pet
+**Search terms:** internet speed, network monitor, CPU usage, RAM usage, GPU usage, system tray, desktop pet
 
-**What's new in this version:** First release on the Microsoft Store.
+**What's new in this version:** The bear can now run with your CPU, RAM or GPU usage, not just internet. New language option: English or Spanish.
 
 ---
 

@@ -5,7 +5,7 @@
 <h1 align="center">NetBear</h1>
 
 <p align="center">
-  Un oso en pixel art que vive en la bandeja de Windows y corre según tu velocidad de internet
+  Un oso en pixel art que vive en la bandeja de Windows y corre según tu internet, CPU, RAM o GPU
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@
 
 ## Cómo funciona
 
-Cada segundo NetBear mide los bytes que pasan por tus adaptadores de red y elige cómo se mueve el oso:
+Cada segundo NetBear mide lo que elijas en el menú y decide cómo se mueve el oso. Por defecto mide internet:
 
 | Estado | Cuándo | Qué hace |
 |---|---|---|
@@ -34,7 +34,18 @@ Cada segundo NetBear mide los bytes que pasan por tus adaptadores de red y elige
 | Quieto | Menos de 10 KB/s | Espera y de vez en cuando parpadea |
 | Hiberna | Sin conexión | Duerme hasta que vuelve internet |
 
-Pasa el mouse por encima para ver `↓ descarga  ↑ subida`. Con clic derecho tienes el menú: elegir según qué corre el oso (internet, CPU, RAM o GPU), cambiar el idioma (español o inglés; al principio usa el de Windows), iniciar con Windows, ver el proyecto en GitHub y salir. Con CPU y GPU se queda quieto por debajo del 5 % de uso y con RAM por debajo del 40 %; solo hiberna en modo internet. Se adapta solo a la barra de tareas clara u oscura.
+Con clic derecho › **El oso corre según** puedes cambiar a otra métrica:
+
+| Métrica | Se queda quieto | Corre más rápido mientras más… |
+|---|---|---|
+| Internet | Menos de 10 KB/s | descargas o subes |
+| CPU | Menos de 5 % de uso | uso del procesador |
+| RAM | Menos de 40 % de uso | memoria ocupada |
+| GPU | Menos de 5 % de uso | uso del motor de la GPU más ocupado, como en el Administrador de tareas |
+
+Solo hiberna en modo internet. Pasa el mouse por encima para ver el valor actual (`↓ descarga  ↑ subida`, `CPU 37 %`…).
+
+El menú también tiene **Idioma** (español o inglés; la primera vez usa el de Windows), iniciar con Windows, ver el proyecto en GitHub y salir. NetBear recuerda tus elecciones y se adapta solo a la barra de tareas clara u oscura.
 
 Es un solo `.exe` de unos MB, sin dependencias ni runtime que instalar, y no envía datos a ningún servidor.
 
